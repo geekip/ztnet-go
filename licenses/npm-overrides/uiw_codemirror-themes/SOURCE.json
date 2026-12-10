@@ -1,0 +1,16 @@
+{
+  "package": "@uiw/codemirror-themes",
+  "version": "4.21.7",
+  "declared_license": "MIT",
+  "repository": "https://github.com/uiwjs/react-codemirror",
+  "commit": "19629e6782d3b93f5888eb9b29e6d7ea6c5c06f9",
+  "tag": "v4.21.7",
+  "source_path": "LICENSE",
+  "source_url": "https://github.com/uiwjs/react-codemirror/blob/19629e6782d3b93f5888eb9b29e6d7ea6c5c06f9/LICENSE",
+  "download_url": "https://raw.githubusercontent.com/uiwjs/react-codemirror/19629e6782d3b93f5888eb9b29e6d7ea6c5c06f9/LICENSE",
+  "registry_url": "https://registry.npmjs.org/@uiw/codemirror-themes/4.21.7",
+  "registry_gitHead": "19629e6782d3b93f5888eb9b29e6d7ea6c5c06f9",
+  "npm_integrity": "sha512-IggpVo7R+GREBpmInhrGxYcmbcqMci/cbaBxMmjNtPILqDwlGgWNtc7F2gNQ+gfQ138l+KXtdamielrSEM1qeA==",
+  "license_sha256": "fd1f049b3bb5cbaf5143516b72dbc6805cd30cca0cda94edb37160e37662fd17",
+  "note": "Exact root repository license at the npm publication gitHead. npm integrity matches web/package-lock.json. Bytes are preserved without changing attribution."
+}

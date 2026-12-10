@@ -1,0 +1,16 @@
+{
+  "package": "@tanstack/table-core",
+  "version": "8.9.3",
+  "declared_license": "MIT",
+  "repository": "https://github.com/tanstack/table",
+  "commit": "38563b71a7bff6266105712bb5107b88aae5dce5",
+  "tag": "v8.9.3",
+  "source_path": "LICENSE",
+  "source_url": "https://github.com/tanstack/table/blob/38563b71a7bff6266105712bb5107b88aae5dce5/LICENSE",
+  "download_url": "https://raw.githubusercontent.com/tanstack/table/38563b71a7bff6266105712bb5107b88aae5dce5/LICENSE",
+  "registry_url": "https://registry.npmjs.org/@tanstack/table-core/8.9.3",
+  "registry_gitHead": "38563b71a7bff6266105712bb5107b88aae5dce5",
+  "npm_integrity": "sha512-NpHZBoHTfqyJk0m/s/+CSuAiwtebhYK90mDuf5eylTvgViNOujiaOaxNDxJkQQAsVvHWZftUGAx1EfO1rkKtLg==",
+  "license_sha256": "9db3f8ddd7031ab264b99bec49c221155d0c8649b53dd4aa007f2041d36cdf5f",
+  "note": "Exact root repository license at the npm publication gitHead. npm integrity matches web/package-lock.json. Bytes are preserved without changing attribution."
+}

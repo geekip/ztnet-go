@@ -1,0 +1,4 @@
+ZeroTier Flow Rules compiler
+Copyright (c)2019 ZeroTier, Inc.
+
+Imported from sinamics/ztnet commit ecca2cabed92aa6ef964561c03df7808ab4ec82a, src/utils/rule-compiler.js. The original header specifies a Business Source License change date of 2025-01-01 and Apache License 2.0 thereafter. The original copyright and license header remain in internal/compat/flow-rule-compiler.js. The ES module export was adapted for an embedded Goja runtime.

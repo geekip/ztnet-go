@@ -1,0 +1,16 @@
+{
+  "package": "@schummar/icu-type-parser",
+  "version": "1.21.5",
+  "declared_license": "MIT",
+  "repository": "https://github.com/schummar/schummar-translate",
+  "commit": "de1cde15a76f4f60874dbe9b7c5395ae2d38b610",
+  "tag": null,
+  "source_path": "LICENSE",
+  "source_url": "https://github.com/schummar/schummar-translate/blob/de1cde15a76f4f60874dbe9b7c5395ae2d38b610/LICENSE",
+  "download_url": "https://raw.githubusercontent.com/schummar/schummar-translate/de1cde15a76f4f60874dbe9b7c5395ae2d38b610/LICENSE",
+  "registry_url": "https://registry.npmjs.org/@schummar/icu-type-parser/1.21.5",
+  "registry_gitHead": "de1cde15a76f4f60874dbe9b7c5395ae2d38b610",
+  "npm_integrity": "sha512-bXHSaW5jRTmke9Vd0h5P7BtWZG9Znqb8gSDxZnxaGSJnGwPLDPfS+3g0BKzeWqzgZPsIVZkM7m2tbo18cm5HBw==",
+  "license_sha256": "872f31f366abf7225ef12fc28320977c6287ed01f6569f40070a48ac890186dd",
+  "note": "Exact root repository license at the npm publication gitHead. npm integrity matches web/package-lock.json. Bytes are preserved without changing attribution."
+}

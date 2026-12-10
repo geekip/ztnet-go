@@ -35,3 +35,19 @@ CREATE TABLE audit_events (
 );
 PRAGMA user_version=1;
 `
+
+const schemaV2 = `
+ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'USER';
+ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN expires_at TEXT;
+UPDATE users SET role='ADMIN';
+CREATE TABLE compat_documents (
+  kind TEXT NOT NULL,
+  id TEXT NOT NULL,
+  data TEXT NOT NULL CHECK(json_valid(data)),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(kind,id)
+);
+CREATE INDEX compat_documents_updated ON compat_documents(kind,updated_at);
+PRAGMA user_version=2;
+`
