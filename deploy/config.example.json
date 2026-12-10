@@ -1,0 +1,14 @@
+{
+  "http": {
+    "listen": "127.0.0.1:3000",
+    "secure_cookie": false
+  },
+  "database": {
+    "path": "./data/ztnet.db"
+  },
+  "zerotier": {
+    "url": "http://127.0.0.1:9993",
+    "token_file": "/var/lib/zerotier-one/authtoken.secret",
+    "timeout_seconds": 10
+  }
+}
