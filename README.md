@@ -2,7 +2,7 @@
 
 复用 [ZTNET](https://github.com/sinamics/ztnet) 原版前端与管理功能，将服务端迁移为 **Go + SQLite**。构建后的页面、样式、图标和翻译嵌入一个 Go 可执行文件，服务器原生运行，无需 Node.js、PostgreSQL 或 Docker。
 
-当前版本：**`v0.2.0-alpha.1`**。上游基线为 [`ecca2cabed92aa6ef964561c03df7808ab4ec82a`](https://github.com/sinamics/ztnet/tree/ecca2cabed92aa6ef964561c03df7808ab4ec82a)。保留原版 35 个页面、117 个组件、11 种语言和页面使用的 135 个 tRPC procedure；Next.js 的路由、认证、服务端数据加载和 Socket.IO 连接改为集中适配层，由 Go 提供接口与 SSE。
+当前版本：**`v0.2.0-alpha.2`**。上游基线为 [`ecca2cabed92aa6ef964561c03df7808ab4ec82a`](https://github.com/sinamics/ztnet/tree/ecca2cabed92aa6ef964561c03df7808ab4ec82a)。保留原版 35 个页面、117 个组件、11 种语言和页面使用的 135 个 tRPC procedure；Next.js 的路由、认证、服务端数据加载和 Socket.IO 连接改为集中适配层，由 Go 提供接口与 SSE。
 
 项目按 GPL-3.0 发布，保留上游许可和版权声明，详见 [来源与第三方许可](THIRD_PARTY_NOTICES.md)。这是独立移植项目，不是 ZeroTier 或上游 ZTNET 的官方发行版。
 
@@ -30,8 +30,8 @@
 
 ```sh
 grep 'linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
-tar -xzf ztnet-go_0.2.0-alpha.1_linux_amd64.tar.gz
-cd ztnet-go_0.2.0-alpha.1_linux_amd64
+tar -xzf ztnet-go_0.2.0-alpha.2_linux_amd64.tar.gz
+cd ztnet-go_0.2.0-alpha.2_linux_amd64
 cp config.example.json config.json
 chmod 600 config.json
 ```
@@ -98,7 +98,7 @@ go run ./cmd/ztnet serve --config config.json
 npm --prefix web run dev
 ```
 
-`/api` 由开发服务器代理到本地 Go 服务。生产静态资源通过 `go:embed` 嵌入二进制。前端详细适配说明见 [web/README.md](web/README.md)。
+`/api` 由开发服务器代理到本地 Go 服务。开发配置的 `http.public_url` 应与 Vite 浏览器入口一致，也可在开发环境省略该项。生产静态资源通过 `go:embed` 嵌入二进制。前端详细适配说明见 [web/README.md](web/README.md)。
 
 检查覆盖 SQLite、认证和会话、权限隔离、邀请、MFA、模拟 OIDC、REST token 范围、成员删除恢复、网络输入校验、Flow Rules、状态采样、控制器热更新、审计、邮件模板、Webhook 及备份恢复。Planet 编码和签名逐字节对照官方 ZeroTier One 1.16.2 生成的参考向量。原版前端 DOM 测试使用实际 tRPC batch/SuperJSON 客户端，验证登录、网络创建、成员授权、组织聊天、中文路由、主题和会话失效。
 
