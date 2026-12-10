@@ -98,16 +98,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	// Same-origin validation also protects the login endpoint from login CSRF.
 	if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
-		if origin := r.Header.Get("Origin"); origin != "" {
-			u, err := url.Parse(origin)
-			scheme := "http"
-			if s.secureCookie || r.TLS != nil {
-				scheme = "https"
-			}
-			if err != nil || u.User != nil || u.Scheme != scheme || !strings.EqualFold(u.Host, r.Host) || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
-				writeError(w, http.StatusForbidden, "invalid_origin", "Cross-origin requests are not allowed")
-				return
-			}
+		if !s.validOrigin(r) {
+			writeError(w, http.StatusForbidden, "invalid_origin", "Cross-origin requests are not allowed")
+			return
 		}
 		if strings.EqualFold(r.Header.Get("Sec-Fetch-Site"), "cross-site") {
 			writeError(w, http.StatusForbidden, "invalid_origin", "Cross-site requests are not allowed")
@@ -119,6 +112,56 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mux.ServeHTTP(w, r)
+}
+
+func (s *Server) validOrigin(r *http.Request) bool {
+	values := r.Header.Values("Origin")
+	if len(values) == 0 {
+		return true // Non-browser clients may omit Origin.
+	}
+	if len(values) != 1 {
+		return false
+	}
+	got := originKey(values[0])
+	if got == "" {
+		return false
+	}
+	scheme := "http"
+	if s.secureCookie || r.TLS != nil {
+		scheme = "https"
+		if !strings.HasPrefix(got, "https://") {
+			return false
+		}
+	}
+	// The external origin is authoritative even when a proxy rewrites Host.
+	// Never extend the allowlist with client-supplied forwarding headers.
+	want := scheme + "://" + r.Host
+	if s.compatibility != nil && s.compatibility.Config.PublicURL != "" {
+		want = s.compatibility.Config.PublicURL
+	}
+	return strings.EqualFold(got, originKey(want))
+}
+
+// Return an empty key for malformed origins. Keep IPv6 brackets and distinguish
+// non-default ports, but treat explicit HTTP :80 and HTTPS :443 as implicit.
+func originKey(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.User != nil || u.Hostname() == "" || strings.HasSuffix(u.Host, ":") ||
+		strings.ContainsAny(raw, "?#") || (u.EscapedPath() != "" && u.EscapedPath() != "/") {
+		return ""
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return ""
+	}
+	host := u.Host
+	if u.Port() == "" {
+		if u.Scheme == "https" {
+			host += ":443"
+		} else {
+			host += ":80"
+		}
+	}
+	return u.Scheme + "://" + host
 }
 
 func (s *Server) authorized(next authHandler) http.HandlerFunc {

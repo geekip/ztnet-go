@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.0-alpha.2
+
+Fix login and other browser writes behind HTTPS reverse proxies that rewrite Host.
+
+- Use the configured `http.public_url` as the browser origin. Match scheme, hostname and effective port, including default HTTP and HTTPS ports.
+- Keep the Host-based fallback for configurations without a public URL. Keep cross-site, CSRF, and secure cookie protections in place.
+- Add proxy login and logout regression coverage and a diagnostic that does not attempt authentication.
+- No database or ZeroTier changes. When upgrading, set `http.public_url` to the actual browser origin, including any non-default port.
+
 ## v0.2.0-alpha.1
 
 Reuse the original ZTNET browser application and implement its contracts in Go with SQLite.

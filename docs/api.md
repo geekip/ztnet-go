@@ -14,6 +14,8 @@ The ZeroTier controller's `authtoken.secret` is a separate credential. It is rea
 
 The `ztnet_session` cookie is `HttpOnly`, `SameSite=Strict`, and optionally `Secure` according to `http.secure_cookie`. Sessions expire after 12 hours. Signed-in mutations require `X-CSRF-Token`, obtained at sign-in or from `/api/bootstrap`.
 
+For unsafe methods, a supplied browser `Origin` must match `http.public_url` by scheme, hostname and effective port. When that setting is absent the check uses the request Host and the HTTPS setting inferred from TLS or secure cookies. Proxy headers do not establish trust. Cross-site Fetch Metadata is still rejected. Requests without an Origin, such as API clients, remain subject to their usual authentication and CSRF checks.
+
 | Method and path | Request | Response/behavior |
 |---|---|---|
 | `GET /api/health` | — | `{status:"ok",version:…}` |

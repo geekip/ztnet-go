@@ -38,7 +38,7 @@ v0.2 将复用的 ZTNET 前端和 Go 后端打包在 ztnet-go 二进制中，数
 |---|---|
 | http.listen | WebUI/API 共用地址，默认仅监听本机。 |
 | http.secure_cookie | HTTPS 入口设 true，纯 HTTP 测试设 false。 |
-| http.public_url | 浏览器访问的完整 origin，如 https://ztnet.example.com，不带页面路径。邮件链接、邀请和 OIDC 回调使用它。 |
+| http.public_url | 浏览器使用的唯一外部来源，例如 https://ztnet.example.com 或 https://ztnet.example.com:8443。用于写请求的 Origin 校验、邮件链接、邀请和 OIDC 回调。不要填写 API 路径。 |
 | database.path | SQLite 路径；同目录保存 master.key 和 backups/。 |
 | zerotier.url | 默认控制器 API，包括协议与端口。 |
 | zerotier.token_file | token 文件路径；请求时重新读取，支持核心轮换 token。 |
@@ -134,6 +134,21 @@ location / {
 ```
 
 TLS 证书沿用实际站点配置。9993/TCP 是控制器管理接口，无需给浏览器开放；浏览器通过 WebUI 会话工作。节点通信仍使用 ZeroTier 自身的 UDP 端口和云安全组规则。
+
+### 排查登录返回 403 invalid_origin
+
+从 v0.2.0-alpha.2 起，如果配置了 `http.public_url`，浏览器写请求的 `Origin` 必须与该地址的协议、主机和有效端口一致。HTTPS 的 443 和 HTTP 的 80 可以省略。多层代理即使将上游 Host 改为 `127.0.0.1:3000`，Go 也按配置的外部来源校验。保留浏览器的原始 Origin。转发头不会扩大允许的来源范围。
+
+如果没有配置 `public_url`，服务端按收到的 Host 校验地址和端口。启用 Secure Cookie 或直接使用 TLS 时要求 HTTPS。v0.2.0-alpha.1 总是按后端收到的 Host 比较，标准 HTTPS 单域名站点可在实际代理 `/api/` 的 location 里设置 `proxy_set_header Host $host;`，避免上游地址或多出的 `:443` 导致误判。
+
+可以对只接受 GET 的会话接口发送一次 POST，检查请求是否通过同源校验。请将示例域名替换为浏览器地址栏中的实际来源。
+
+```sh
+panel_url='https://ztnet.example.com'
+curl -i -X POST -H "Origin: $panel_url" "$panel_url/api/auth/session"
+```
+
+应用返回 `405 METHOD_NOT_SUPPORTED` 和 `Use GET` 表示同源检查已通过。若返回 `403 invalid_origin`，核对实际加载的配置、浏览器来源和最终代理层。请勿清空或覆盖 Origin，也不要通过关闭安全 Cookie 处理这个错误。域名、IP、localhost 和不同端口属于不同的浏览器来源。
 
 ## 邮件和 OIDC
 

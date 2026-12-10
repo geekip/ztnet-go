@@ -6,6 +6,8 @@
 
 ## 开发和构建
 
+本地开发时将 Go 配置的 `http.public_url` 设为实际的 Vite 浏览器地址，例如 `http://localhost:5173`，也可以在开发配置中省略该项并保留原始 Host。纯 HTTP 开发使用 `secure_cookie=false`。
+
 构建需要 Node.js 24 或更新版本，依赖由 `package-lock.json` 固定：
 
 ```sh
