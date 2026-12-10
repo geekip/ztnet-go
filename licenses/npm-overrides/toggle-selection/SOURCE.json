@@ -1,0 +1,26 @@
+{
+  "package": "toggle-selection",
+  "version": "1.0.6",
+  "declared_license": "MIT",
+  "repository": "https://github.com/sudodoki/toggle-selection",
+  "commit": "888650b271ee4937e2baff6a43bee744635601e3",
+  "source_path": "LICENSE",
+  "source_url": "https://github.com/sudodoki/toggle-selection/blob/888650b271ee4937e2baff6a43bee744635601e3/LICENSE",
+  "registry_url": "https://registry.npmjs.org/toggle-selection/1.0.6",
+  "registry_gitHead": "466460c75ca40630d8de940490718247fce79a3e",
+  "publication_tag": "v1.0.6",
+  "npm_integrity": "sha512-BiZS+C1OS8g/q2RRbJmy59xpyghNBqrr6k5L/uKBGRsTfxmu3ffiRnd8mlGPUVayg8pvfi5urfnu8TU7DVOkLQ==",
+  "license_sha256": "771e50e27b24269923639e8e0cc650e7187ffeab5726f6a6f47d9ea83865089d",
+  "publication_declaration_url": "https://github.com/sudodoki/toggle-selection/blob/466460c75ca40630d8de940490718247fce79a3e/package.json",
+  "published_author": "sudodoki <smd.deluzion@gmail.com> (sudodoki.name)",
+  "published_contributors": [
+    {
+      "name": "Aleksej Shvajka",
+      "url": "https://github.com/shvaikalesh"
+    }
+  ],
+  "code_path": "index.js",
+  "code_blob": "41f7ef11ebc8dc4aa8ed6a7ab01d07e9bfb439c2",
+  "code_sha256": "d1a1caf366f8ae5ed3cf4a87c42c46e73bb5536acbcbc5ca479c180d4d3e7756",
+  "note": "The 1.0.6 tag and npm publication declare MIT but contain no standalone LICENSE. The upstream LICENSE is copied verbatim from the pinned later official repository commit. Its complete index.js implementation is byte-identical to the 1.0.6 publication and the installed npm package; both commits reference the same Git blob. No copyright name or year has been invented."
+}

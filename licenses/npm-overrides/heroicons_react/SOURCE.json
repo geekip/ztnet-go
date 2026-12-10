@@ -1,0 +1,16 @@
+{
+  "package": "@heroicons/react",
+  "version": "2.0.16",
+  "declared_license": "MIT",
+  "repository": "https://github.com/tailwindlabs/heroicons",
+  "commit": "790c1cfd809f428920a317e9f057ff2149a5ee6f",
+  "tag": "v2.0.16",
+  "source_path": "LICENSE",
+  "source_url": "https://github.com/tailwindlabs/heroicons/blob/790c1cfd809f428920a317e9f057ff2149a5ee6f/LICENSE",
+  "download_url": "https://raw.githubusercontent.com/tailwindlabs/heroicons/790c1cfd809f428920a317e9f057ff2149a5ee6f/LICENSE",
+  "registry_url": "https://registry.npmjs.org/@heroicons/react/2.0.16",
+  "registry_gitHead": "790c1cfd809f428920a317e9f057ff2149a5ee6f",
+  "npm_integrity": "sha512-x89rFxH3SRdYaA+JCXwfe+RkE1SFTo9GcOkZettHer71Y3T7V+ogKmfw5CjTazgS3d0ClJ7p1NA+SP7VQLQcLw==",
+  "license_sha256": "75523ddd65d9620bea09f84e89d0c373b4205a3708b8a1e9f9598a5438a3e641",
+  "note": "Exact root repository license at the npm publication gitHead. npm integrity matches web/package-lock.json. Bytes are preserved without changing attribution."
+}

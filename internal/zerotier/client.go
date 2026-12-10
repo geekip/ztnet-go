@@ -37,9 +37,10 @@ type UpstreamError struct {
 func (e *UpstreamError) Error() string { return e.Message }
 
 type Client struct {
-	baseURL   string
-	tokenFile string
-	http      *http.Client
+	baseURL     string
+	tokenFile   string
+	tokenSource func() (string, error)
+	http        *http.Client
 }
 
 func New(baseURL, tokenFile string, timeout time.Duration) (*Client, error) {
@@ -80,17 +81,11 @@ func New(baseURL, tokenFile string, timeout time.Duration) (*Client, error) {
 
 func (c *Client) request(ctx context.Context, method, path string, body any, result any) error {
 	// Re-read on each request so a token rotated by the daemon needs no panel restart.
-	f, err := os.Open(c.tokenFile)
+	token, err := c.authenticationToken()
 	if err != nil {
-		return errors.New("cannot read controller authentication token file")
+		return err
 	}
-	tokenBytes, err := io.ReadAll(io.LimitReader(f, 4097))
-	f.Close()
-	if err != nil {
-		return errors.New("cannot read controller authentication token file")
-	}
-	token := strings.TrimSpace(string(tokenBytes))
-	if len(tokenBytes) > 4096 || token == "" || strings.ContainsAny(token, "\r\n") {
+	if len(token) > 4096 || token == "" || strings.ContainsAny(token, "\r\n") {
 		return errors.New("controller authentication token file is empty or invalid")
 	}
 	var reader io.Reader
@@ -151,6 +146,43 @@ func (c *Client) request(ctx context.Context, method, path string, body any, res
 		return errors.New("controller returned invalid JSON")
 	}
 	return nil
+}
+
+// NewWithToken supports an encrypted application setting without writing its
+// decrypted value to a second token file. The callback is invoked per request.
+func NewWithToken(baseURL string, source func() (string, error), timeout time.Duration) (*Client, error) {
+	if source == nil {
+		return nil, errors.New("controller token source is required")
+	}
+	c, err := New(baseURL, "provided-by-token-source", timeout)
+	if err != nil {
+		return nil, err
+	}
+	c.tokenSource = source
+	return c, nil
+}
+
+func (c *Client) authenticationToken() (string, error) {
+	if c.tokenSource != nil {
+		token, err := c.tokenSource()
+		if err != nil {
+			return "", errors.New("cannot read controller authentication token")
+		}
+		return strings.TrimSpace(token), nil
+	}
+	f, err := os.Open(c.tokenFile)
+	if err != nil {
+		return "", errors.New("cannot read controller authentication token file")
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, 4097))
+	if err != nil {
+		return "", errors.New("cannot read controller authentication token file")
+	}
+	if len(raw) > 4096 {
+		return "", errors.New("controller authentication token file is too large")
+	}
+	return strings.TrimSpace(string(raw)), nil
 }
 
 func validateNetworkID(id string) error {

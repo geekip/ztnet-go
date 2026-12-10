@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,6 +22,7 @@ type Config struct {
 type HTTP struct {
 	Listen       string `json:"listen"`
 	SecureCookie bool   `json:"secure_cookie"`
+	PublicURL    string `json:"public_url,omitempty"`
 }
 
 type Database struct {
@@ -31,6 +33,7 @@ type ZeroTier struct {
 	URL            string `json:"url"`
 	TokenFile      string `json:"token_file"`
 	TimeoutSeconds int    `json:"timeout_seconds"`
+	Home           string `json:"home,omitempty"`
 }
 
 func Load(path string) (Config, error) {
@@ -69,6 +72,13 @@ func Load(path string) (Config, error) {
 	if cfg.ZeroTier.TimeoutSeconds < 1 || cfg.ZeroTier.TimeoutSeconds > 120 {
 		return cfg, errors.New("zerotier.timeout_seconds must be between 1 and 120")
 	}
+	if cfg.HTTP.PublicURL != "" {
+		u, err := url.Parse(cfg.HTTP.PublicURL)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" || u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" {
+			return cfg, errors.New("http.public_url must be an HTTP(S) origin without credentials, query or path")
+		}
+		cfg.HTTP.PublicURL = strings.TrimRight(cfg.HTTP.PublicURL, "/")
+	}
 	absolute, err := filepath.Abs(path)
 	if err != nil {
 		return cfg, err
@@ -78,6 +88,11 @@ func Load(path string) (Config, error) {
 		if !filepath.IsAbs(*value) {
 			*value = filepath.Join(base, *value)
 		}
+	}
+	if cfg.ZeroTier.Home == "" {
+		cfg.ZeroTier.Home = filepath.Dir(cfg.ZeroTier.TokenFile)
+	} else if !filepath.IsAbs(cfg.ZeroTier.Home) {
+		cfg.ZeroTier.Home = filepath.Join(base, cfg.ZeroTier.Home)
 	}
 	return cfg, nil
 }

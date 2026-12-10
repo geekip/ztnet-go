@@ -1,0 +1,30 @@
+{
+  "inviteUserTemplate": {
+    "subject": "ZTNET -- Invitation to join network: <%= nwid %>",
+    "body": "Hi <b><%= toEmail %></b>,<br /><%= fromName %> wants you to join the ztnet network: <%= nwid %>.<br />If you do not know <%= fromName %>, please ignore this message!<br /><br />Use the ZeroTier One GUI or command line on your device to join the network: <%= nwid %>.<br />For Example:<br />zerotier-cli join <%= nwid %><br /><br />Make sure to let <%= fromName %> know your device ID so that they can authorize it.<br /><br />For detailed instructions and download links, visit:<br /><a href='https://www.zerotier.com/download' style='color: blue; text-decoration: underline;'>https://www.zerotier.com/download</a><br /><br />Sincerely,<br />--<br />ZTNET"
+  },
+  "forgotPasswordTemplate": {
+    "subject": "Password Reset Request",
+    "body": "Hi <b><%= toEmail %></b>,<br /><br />We received a request to reset your password. <br />Click here to create a new password: <br /><%= forgotLink %><br /><br />Please note, this link is valid for 15 minutes. If it expires, you will need to request a new one. <br />If you did not request a password reset, please ignore this message. <br /><br />Sincerely,<br />--<br />ZTNET"
+  },
+  "verifyEmailTemplate": {
+    "subject": "Verify Your Email Address",
+    "body": "Hi <b><%= toName %></b>,<br /><br />Welcome to ZTNET! <br /><br />Please verify your email address by clicking the link below: <br /><%= verifyLink %><br /><br />Please note, this link is valid for 15 minutes. If it expires, you will need to request a new one. <br />If you did not create an account, please ignore this message. <br /><br />Sincerely,<br />--<br />ZTNET"
+  },
+  "notificationTemplate": {
+    "subject": "New Notification from ZTNET",
+    "body": "Hi <b><%= toName %></b>,<br /><br />You have a new notification from ZTNET. <br /><br /><%= notificationMessage %><br /><br />If this notification does not concern you, please ignore this message. <br /><br />Sincerely,<br />--<br />ZTNET"
+  },
+  "inviteOrganizationTemplate": {
+    "subject": "Invitation to join ZTNET Organization <%= fromOrganization %>",
+    "body": "Hello <%= toEmail %>,<br /><br />You have been invited by <%= fromAdmin %> to join our ZTNET organization, '<%= fromOrganization %>'. We are excited to potentially have you on board and look forward to collaborating with you.<br /><br />To complete your invitation process, kindly use the link below. Please note, the link will expire after 24 hours.<br /><a href='<%= invitationLink %>' style='color: blue; text-decoration: underline;'><%= invitationLink %></a><br /><br />If you are not familiar with '<%= fromAdmin %>' or '<%= fromOrganization %>', please disregard this message for your security.<br /><br />Warm regards,<br /><%= fromOrganization %><br />ZTNET Team"
+  },
+  "newDeviceNotificationTemplate": {
+    "subject": "ZTNET: New Device Detected",
+    "body": "Hello,<br /><br />A new device has been associated with your ZTNET account. <br /><br />------------------------------------------<br />time: <%= accessTime %> UTC<br />IP address: <%= ipAddress %><br />browser: <%= browserInfo %><br />------------------------------------------<br /><br /><br />If this was you, you can ignore this alert. If you noticed any suspicious activity on your account, please change your password and enable two-factor authentication on your account page at <%= accountPageUrl %>.<br /><br />Sincerely,<br />--<br />ZTNET"
+  },
+  "deviceIpChangeNotificationTemplate": {
+    "subject": "ZTNET: Your account has been accessed from a new IP Address",
+    "body": "Hello,<br /><br />Your security is very important to us. Your ZTNET account was accessed from a new IP address:<br /><br />------------------------------------------<br />email: <%= toEmail %><br />time: <%= accessTime %> UTC<br />IP address: <%= ipAddress %><br />browser: <%= browserInfo %><br />------------------------------------------<br /><br /><br />If this was you, you can ignore this alert. If you noticed any suspicious activity on your account, please change your password and enable two-factor authentication on your account page at <%= accountPageUrl %>.<br /><br />Sincerely,<br />--<br />ZTNET"
+  }
+}

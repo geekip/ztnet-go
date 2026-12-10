@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/geekip/ztnet-go/internal/compat"
 	"github.com/geekip/ztnet-go/internal/store"
 	"github.com/geekip/ztnet-go/internal/zerotier"
 )
@@ -40,13 +41,20 @@ type Controller interface {
 }
 
 type Server struct {
-	db           *store.Store
-	controller   Controller
-	assets       fs.FS
-	secureCookie bool
-	version      string
-	mux          *http.ServeMux
-	limiter      loginLimiter
+	db            *store.Store
+	controller    Controller
+	assets        fs.FS
+	secureCookie  bool
+	version       string
+	mux           *http.ServeMux
+	limiter       loginLimiter
+	compatibility *compat.App
+}
+
+func (s *Server) WithCompatibility(app *compat.App) *Server {
+	s.compatibility = app
+	s.controller = app.Controller
+	return s
 }
 
 type authHandler func(http.ResponseWriter, *http.Request, store.Session)
@@ -106,11 +114,28 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if s.compatibility != nil && s.compatibility.Handles(r.URL.Path) {
+		s.compatibility.ServeHTTP(w, r)
+		return
+	}
 	s.mux.ServeHTTP(w, r)
 }
 
 func (s *Server) authorized(next authHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Alpha-1 routes have no organization parameters. Preserve them for
+		// existing administrators while preventing a multi-user access bypass.
+		if s.compatibility != nil {
+			actor, err := s.compatibility.Actor(r)
+			if err != nil {
+				compat.HTTPError(w, err)
+				return
+			}
+			if actor.Role != "ADMIN" {
+				writeError(w, 403, "forbidden", "The legacy API requires administrator access; use /api/v1 with a scoped token")
+				return
+			}
+		}
 		session, err := s.readSession(r)
 		if err != nil {
 			if errors.Is(err, store.ErrNotFound) || errors.Is(err, http.ErrNoCookie) {

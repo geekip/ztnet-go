@@ -13,10 +13,12 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
 
+	"github.com/geekip/ztnet-go/internal/compat"
 	"github.com/geekip/ztnet-go/internal/config"
 	"github.com/geekip/ztnet-go/internal/httpapi"
 	"github.com/geekip/ztnet-go/internal/store"
@@ -86,15 +88,21 @@ func serve(args []string) error {
 		return err
 	}
 	defer db.Close()
+	app, err := compat.New(db, client, compat.Config{DataDir: filepath.Dir(cfg.Database.Path), ZeroTierHome: cfg.ZeroTier.Home, ControllerURL: cfg.ZeroTier.URL, ControllerTokenFile: cfg.ZeroTier.TokenFile, SecureCookie: cfg.HTTP.SecureCookie, Version: version, PublicURL: cfg.HTTP.PublicURL})
+	if err != nil {
+		return err
+	}
 	server := &http.Server{
 		Addr:              cfg.HTTP.Listen,
-		Handler:           httpapi.New(db, client, webui.FS(), cfg.HTTP.SecureCookie, version),
+		Handler:           httpapi.New(db, client, webui.FS(), cfg.HTTP.SecureCookie, version).WithCompatibility(app),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second,
 		WriteTimeout: 2*time.Minute + 10*time.Second, IdleTimeout: 60 * time.Second,
 		MaxHeaderBytes: 16 << 10,
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
+	app.StartNetworkSync(ctx)
+	app.StartActivityLogPruner(ctx)
 	done := make(chan error, 1)
 	go func() { done <- server.ListenAndServe() }()
 	slog.Info("starting ztnet-go", "version", version, "listen", cfg.HTTP.Listen, "database", cfg.Database.Path)

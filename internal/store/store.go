@@ -119,12 +119,17 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err := tx.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil {
 		return err
 	}
-	if version > 1 {
+	if version > 2 {
 		return fmt.Errorf("database schema version %d is newer than this program supports", version)
 	}
 	if version == 0 {
 		if _, err := tx.ExecContext(ctx, schemaV1); err != nil {
 			return fmt.Errorf("apply schema version 1: %w", err)
+		}
+	}
+	if version < 2 {
+		if _, err := tx.ExecContext(ctx, schemaV2); err != nil {
+			return fmt.Errorf("apply schema version 2: %w", err)
 		}
 	}
 	return tx.Commit()
@@ -163,19 +168,70 @@ func verifyPassword(password string, salt, expected []byte, iterations int) bool
 }
 
 func (s *Store) CreateUser(ctx context.Context, username, password string) error {
+	_, err := s.CreateAccount(ctx, username, password, "ADMIN")
+	return err
+}
+
+// CreateAccount creates a local account with an explicit platform role.
+func (s *Store) CreateAccount(ctx context.Context, username, password, role string) (User, error) {
+	return s.CreateAccountAtomic(ctx, username, password, role, nil)
+}
+
+// CreateAccountAtomic persists the account and its feature metadata in one transaction.
+// The callback must only use tx, never the store's single-connection pool.
+func (s *Store) CreateAccountAtomic(ctx context.Context, username, password, role string, write func(*sql.Tx, User) error) (User, error) {
+	switch role {
+	case "READ_ONLY", "USER", "MODERATOR", "ADMIN":
+	default:
+		return User{}, errors.New("invalid account role")
+	}
 	if err := validateUsername(username); err != nil {
-		return err
+		return User{}, err
 	}
 	salt, hash, err := passwordHash(password)
 	if err != nil {
-		return err
+		return User{}, err
 	}
-	_, err = s.db.ExecContext(ctx, `INSERT INTO users(username,password_salt,password_hash,password_iterations,created_at,updated_at) VALUES(?,?,?,?,?,?)`, username, salt, hash, passwordIterations, time.Now().UTC().Format(time.RFC3339Nano), time.Now().UTC().Format(time.RFC3339Nano))
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return User{}, err
+	}
+	defer tx.Rollback()
+	result, err := tx.ExecContext(ctx, `INSERT INTO users(username,password_salt,password_hash,password_iterations,created_at,updated_at,role) VALUES(?,?,?,?,?,?,?)`, username, salt, hash, passwordIterations, time.Now().UTC().Format(time.RFC3339Nano), time.Now().UTC().Format(time.RFC3339Nano), role)
 	var sqliteErr *sqlite.Error
 	if errors.As(err, &sqliteErr) && sqliteErr.Code()&0xff == 19 {
-		return ErrUserExists
+		return User{}, ErrUserExists
 	}
-	return err
+	if err != nil {
+		return User{}, err
+	}
+	id, err := result.LastInsertId()
+	if err != nil {
+		return User{}, err
+	}
+	u := User{ID: id, Username: username}
+	if write != nil {
+		if err := write(tx, u); err != nil {
+			return User{}, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return User{}, err
+	}
+	return u, nil
+}
+
+// SQL exposes the application's single connection pool to versioned feature
+// repositories. Callers must preserve the store's transaction boundaries.
+func (s *Store) SQL() *sql.DB { return s.db }
+
+func (s *Store) FindUser(ctx context.Context, username string) (User, error) {
+	var u User
+	err := s.db.QueryRowContext(ctx, "SELECT id,username FROM users WHERE username=?", username).Scan(&u.ID, &u.Username)
+	if errors.Is(err, sql.ErrNoRows) {
+		return User{}, ErrNotFound
+	}
+	return u, err
 }
 
 func (s *Store) Authenticate(ctx context.Context, username, password string) (User, error) {

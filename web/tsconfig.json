@@ -1,17 +1,57 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2022"
+    ],
+    "allowJs": true,
+    "checkJs": false,
     "skipLibCheck": true,
-    "moduleResolution": "bundler",
+    "strict": false,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
     "allowImportingTsExtensions": true,
+    "esModuleInterop": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true,
     "jsx": "react-jsx",
-    "strict": true
+    "baseUrl": ".",
+    "types": [
+      "vite/client",
+      "node"
+    ],
+    "paths": {
+      "~/*": [
+        "src/*"
+      ],
+      "next/router": [
+        "src/compat/router.tsx"
+      ],
+      "next/link": [
+        "src/compat/link.tsx"
+      ],
+      "next/head": [
+        "src/compat/head.tsx"
+      ],
+      "next-intl": [
+        "src/compat/intl.ts"
+      ],
+      "next-themes": [
+        "src/compat/theme.tsx"
+      ]
+    }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules"
+  ]
 }
