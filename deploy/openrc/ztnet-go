@@ -1,0 +1,27 @@
+#!/sbin/openrc-run
+
+name="ztnet-go"
+description="ZeroTier management UI"
+command="/usr/local/bin/ztnet-go"
+command_args="serve --config /etc/ztnet-go/config.json"
+command_user="ztnet:ztnet"
+directory="/var/lib/ztnet-go"
+supervisor="supervise-daemon"
+respawn_delay=2
+respawn_max=5
+respawn_period=60
+output_log="/var/log/ztnet-go.log"
+error_log="/var/log/ztnet-go.err.log"
+umask=0077
+
+depend() {
+    need net
+    after firewall
+    use zerotier
+}
+
+start_pre() {
+    checkpath -d -m 0750 -o ztnet:ztnet "$directory" || return 1
+    checkpath -f -m 0640 -o ztnet:ztnet "$output_log" || return 1
+    checkpath -f -m 0640 -o ztnet:ztnet "$error_log" || return 1
+}
